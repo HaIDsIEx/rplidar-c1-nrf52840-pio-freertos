@@ -1,6 +1,6 @@
-# RPLidar C1 on Adafruit nRF52840 (PlatformIO Example)
+# SLAMTEC RPLidar C1 on Adafruit nRF52840 (PlatformIO + FreeRTOS Example)
 
-This repository provides a **working reference implementation** for using an **RPLidar C1** with **Adafruit nRF52840 boards** (ItsyBitsy / Feather) using **Arduino + FreeRTOS (PlatformIO)**.
+This repository provides a **working reference implementation** for using an **SLAMTEC RPLidar C1** with **Adafruit nRF52840 boards** (ItsyBitsy / Feather) using **Arduino + FreeRTOS (PlatformIO)**.
 
 The focus is **not** on a polished library API, but on a **clean project structure** and a **robust data pipeline** that others can build upon.
 
@@ -12,7 +12,7 @@ The focus is **not** on a polished library API, but on a **clean project structu
 - Parses legacy measurement nodes
 - Groups measurements into **full 360° scans** using the sync bit
 - Buffers **complete scans**
-- Exposes clear drop counters (bytes / points / scans)
+- Exposes clear drop counters (points / scans)
 
 This avoids many common pitfalls when using RPLidar on small MCUs.
 
@@ -20,21 +20,24 @@ This avoids many common pitfalls when using RPLidar on small MCUs.
 
 ## Architecture overview
 
-- RPLidar C1 (over UART) -> 
-- LidarRxTask -> 
-    - read UART-Byte Stream
-    - parse legacy measurement nodes
-    - builds custom Lidar Point, collects Lidar Points to a 360° scan (based on sync bit) -> 
-- ScanQueue (RingBuffer with 360° scans) -> 
-- Example LidarComputeScanTask (FreeRTOS xTask)
+- SLAMTEC RPLidar C1 (UART)
+- LidarRxTask
+  - continuously reads UART byte stream
+  - parses legacy measurement nodes
+  - converts nodes into custom LidarPoints
+  - groups points into full 360° scans using the sync bit
+- ScanQueue (RingBuffer of full scans)
+- Example LidarComputeScanTask (FreeRTOS task)
 
-The idea behind this architecture is that the C1 ByteStream is continously consumed and converted to full 360° scans (detected by the sync bit). Those 360° scans than are put into a RingBuffer to be computed later. FreeRTOS gives us the freedom of doing so.
+**Idea:**  
+The RPLidar C1 data stream is continuously consumed and converted into complete 360° scans. These scans are buffered and processed asynchronously, allowing robust operation even under high computational load.
 
-### About drops (a lot of data but a small MCU)
+
+### About drops (aka: a lot of data for a small MCU)
 
 Drops of scans (if the MCU is e.g. overloaded) are **expected and measurable**:
 
-- **Dropped points**: scan exceeded internal max size (typical a full 360° scan has about 512 Points; if more are found (600) than the points are dropped; Happens e.g. if the sync bit is lost)
+- **Dropped points**: scan exceeded internal max size (typical a full 360° scan has about 512 Points; if more are found (e.g. ~600), excess points are dropped. This can happen if the sync bit is lost temporarily)
 - **Dropped scans**: compute side cannot keep up
 
 
@@ -47,7 +50,7 @@ Drops of scans (if the MCU is e.g. overloaded) are **expected and measurable**:
   - Lidar TX → MCU RX (Pin 0)
   - Lidar RX → MCU TX (Pin 1)
   - GND → GND
-  - Lidar needs 5V (ideally very stable)
+  - Lidar needs 5V ("If the voltage is not enough, the measurement will not be accurate." ~SLAMTEC RPLidar Datasheet C1 v1.1 en.pdf)
 - **Baudrate**: `460800` (fixed for RPLidar C1)
 
 
@@ -80,6 +83,7 @@ This includes:
 
 // Command only mode (without LidarScanQueue)
 LidarRxTask lidarRx(Serial1, LIDAR_UART_BAUD);
+lidarRx.begin();
 
 rplidar_response_device_info_t info{};
 u_result di = lidarRx.getDeviceInfo(info, 500);
@@ -204,6 +208,9 @@ Call in the `processScan` method in `LidarComputeScanTask.h` the `debugWriteScan
   }
 ```
 
+This optional helper allows streaming full 360° scans over USB serial and visualizing
+them in real time using Python and matplotlib.
+
 <details>
 
 <summary>Corresponding python script for visualisation</summary>
@@ -326,6 +333,8 @@ There is currently no public reference for running an RPLidar C1 on Adafruit nRF
 
 This project aims to fill that gap and save others from rediscovering the same pitfalls.
 
+SLAMTEC and RPLidar are trademarks of SLAMTEC.
+This project is not affiliated with or endorsed by SLAMTEC.
 
 
 # License
