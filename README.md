@@ -4,7 +4,7 @@ This repository provides a **working reference implementation** for using an **R
 
 The focus is **not** on a polished library API, but on a **clean project structure** and a **robust data pipeline** that others can build upon.
 
----
+
 
 ## What this project does
 
@@ -16,7 +16,7 @@ The focus is **not** on a polished library API, but on a **clean project structu
 
 This avoids many common pitfalls when using RPLidar on small MCUs.
 
----
+
 
 ## Architecture overview
 
@@ -37,7 +37,7 @@ Drops of scans (if the MCU is e.g. overloaded) are **expected and measurable**:
 - **Dropped points**: scan exceeded internal max size (typical a full 360° scan has about 512 Points; if more are found (600) than the points are dropped; Happens e.g. if the sync bit is lost)
 - **Dropped scans**: compute side cannot keep up
 
----
+
 
 ## Hardware setup
 
@@ -50,7 +50,7 @@ Drops of scans (if the MCU is e.g. overloaded) are **expected and measurable**:
   - Lidar needs 5V (ideally very stable)
 - **Baudrate**: `460800` (fixed for RPLidar C1)
 
----
+
 
 ## Software setup
 
@@ -68,7 +68,7 @@ This includes:
 - task priorities
 - UART baudrate
 
----
+
 
 ## Basic usage example
 
@@ -206,7 +206,7 @@ Call in the `processScan` method in `LidarComputeScanTask.h` the `debugWriteScan
 
 <details>
 
-<summary>Corresponding python script for visualisation</sumamry>
+<summary>Corresponding python script for visualisation</summary>
 
 ```
 pip install pyserial
@@ -298,7 +298,7 @@ with serial.Serial(PORT, BAUD, timeout=1) as ser:
 ```
 </details>
 
----
+
 
 # Troubleshooting
 ## USB Serial linker error (PlatformIO / nRF52840)
@@ -311,14 +311,14 @@ And include TinyUSB explicitly:
 
 ` #include <Adafruit_TinyUSB.h> `
 
----
+
 
 # Scope & limitations
 
 - Tested on RPLidar C1 only
 - This repository is intended as a reference implementation, not a full SDK.
 
----
+
 
 # Why this exists
 
@@ -326,7 +326,7 @@ There is currently no public reference for running an RPLidar C1 on Adafruit nRF
 
 This project aims to fill that gap and save others from rediscovering the same pitfalls.
 
----
+
 
 # License
 See LICENSE file.
